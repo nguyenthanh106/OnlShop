@@ -1,0 +1,5 @@
+ALTER TABLE products
+    ADD COLUMN color VARCHAR(50);
+
+ALTER TABLE products
+    ADD COLUMN size VARCHAR(20);
