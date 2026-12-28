@@ -1,6 +1,3 @@
-
-
-
 -- 1. Tài khoản người dùng (Khách hàng & Admin)
 CREATE TABLE users (
                        id            BIGSERIAL PRIMARY KEY,
