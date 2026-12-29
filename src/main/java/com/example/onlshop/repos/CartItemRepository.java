@@ -9,12 +9,14 @@ import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
-    @EntityGraph(attributePaths = {"product", "product.category"})
+    @EntityGraph(attributePaths = {"product", "product.category", "variant"})
     List<CartItem> findByUserIdOrderByIdAsc(Long userId);
+
+    Optional<CartItem> findByUserIdAndVariantId(Long userId, Long variantId);
 
     Optional<CartItem> findByUserIdAndProductId(Long userId, Long productId);
 
-    @EntityGraph(attributePaths = "product")
+    @EntityGraph(attributePaths = {"product", "variant"})
     Optional<CartItem> findByIdAndUserId(Long id, Long userId);
 
     void deleteByUserId(Long userId);

@@ -1,8 +1,6 @@
 package com.example.onlshop.controller;
 
-import com.example.onlshop.dto.PageResponse;
-import com.example.onlshop.dto.ProductRequest;
-import com.example.onlshop.dto.ProductResponse;
+import com.example.onlshop.dto.*;
 import com.example.onlshop.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +51,33 @@ public class ProductController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         productService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{productId}/variants")
+    public ResponseEntity<ProductVariantResponse> addVariant(
+            @PathVariable Long productId,
+            @Valid @RequestBody ProductVariantRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(productService.addVariant(productId, request));
+    }
+
+    @PutMapping("/{productId}/variants/{variantId}")
+    public ProductVariantResponse updateVariant(
+            @PathVariable Long productId,
+            @PathVariable Long variantId,
+            @Valid @RequestBody ProductVariantRequest request
+    ) {
+        return productService.updateVariant(productId, variantId, request);
+    }
+
+    @DeleteMapping("/{productId}/variants/{variantId}")
+    public ResponseEntity<Void> deleteVariant(
+            @PathVariable Long productId,
+            @PathVariable Long variantId
+    ) {
+        productService.deleteVariant(productId, variantId);
         return ResponseEntity.noContent().build();
     }
 }

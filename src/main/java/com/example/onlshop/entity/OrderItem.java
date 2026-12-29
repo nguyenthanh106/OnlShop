@@ -37,4 +37,17 @@ public class OrderItem {
 
     @Column(name = "line_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal lineTotal;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "variant_id")
+    private ProductVariant variant;
+
+    @Column(length = 60)
+    private String sku;
+
+    @Column(length = 20)
+    private String size;
+
+    @Column(length = 50)
+    private String color;
 }

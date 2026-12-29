@@ -59,27 +59,32 @@ public class OrderService {
 
         for (CartItem cartItem : cartItems) {
             Product product = cartItem.getProduct();
+            ProductVariant variant = cartItem.getVariant();
             int qty = cartItem.getQuantity();
 
-            if (!Boolean.TRUE.equals(product.getIsActive())) {
+            if (!Boolean.TRUE.equals(product.getIsActive()) || !Boolean.TRUE.equals(variant.getIsActive())) {
                 throw new BadRequestException("Sản phẩm '" + product.getName() + "' hiện đã ngừng bán");
             }
-            if (qty > product.getQuantity()) {
+            if (qty > variant.getQuantity()) {
                 throw new BadRequestException(
-                        "Sản phẩm '" + product.getName() + "' chỉ còn " + product.getQuantity() + " trong kho"
+                        product.getName() + " (" + variant.getColor() + " / " + variant.getSize()
+                                + ") chỉ còn " + variant.getQuantity() + " trong kho"
                 );
             }
 
-            // Trừ tồn kho trong cùng @Transactional
-            product.setQuantity(product.getQuantity() - qty);
+            // Trừ tồn kho đúng biến thể (SKU) trong cùng @Transactional
+            variant.setQuantity(variant.getQuantity() - qty);
 
-            // Chụp lại tên & đơn giá tại thời điểm đặt hàng
-            BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(qty));
+            BigDecimal lineTotal = variant.getPrice().multiply(BigDecimal.valueOf(qty));
             OrderItem orderItem = OrderItem.builder()
                     .order(order)
                     .product(product)
+                    .variant(variant)
+                    .sku(variant.getSku())
+                    .size(variant.getSize())
+                    .color(variant.getColor())
                     .productName(product.getName())
-                    .unitPrice(product.getPrice())
+                    .unitPrice(variant.getPrice())
                     .quantity(qty)
                     .lineTotal(lineTotal)
                     .build();
@@ -172,8 +177,10 @@ public class OrderService {
 
     private void restoreStock(Order order) {
         for (OrderItem item : order.getItems()) {
-            Product product = item.getProduct();
-            product.setQuantity(product.getQuantity() + item.getQuantity());
+            ProductVariant variant = item.getVariant();
+            if (variant != null) {
+                variant.setQuantity(variant.getQuantity() + item.getQuantity());
+            }
         }
     }
 

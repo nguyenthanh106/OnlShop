@@ -2,9 +2,11 @@ package com.example.onlshop.dto;
 
 import com.example.onlshop.entity.Category;
 import com.example.onlshop.entity.Product;
+import com.example.onlshop.entity.ProductVariant;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 public record ProductResponse(
         Long id,
@@ -20,10 +22,22 @@ public record ProductResponse(
         String color,
         String imageUrl,
         Boolean isActive,
-        Instant createdAt
+        Instant createdAt,
+        List<ProductVariantResponse> variants
 ) {
-    public static ProductResponse from(Product product) {
+    public static ProductResponse from(Product product, List<ProductVariant> variants) {
         Category category = product.getCategory();
+        BigDecimal displayPrice = variants.stream()
+                .map(ProductVariant::getPrice)
+                .min(BigDecimal::compareTo)
+                .orElse(product.getPrice());
+        int totalStock = variants.stream()
+                .mapToInt(ProductVariant::getQuantity)
+                .sum();
+        List<ProductVariantResponse> variantResponses = variants.stream()
+                .map(ProductVariantResponse::from)
+                .toList();
+
         return new ProductResponse(
                 product.getId(),
                 category.getId(),
@@ -32,13 +46,14 @@ public record ProductResponse(
                 product.getName(),
                 product.getSlug(),
                 product.getDescription(),
-                product.getPrice(),
-                product.getQuantity(),
+                displayPrice,
+                variants.isEmpty() ? product.getQuantity() : totalStock,
                 product.getSize(),
                 product.getColor(),
                 product.getImageUrl(),
                 product.getIsActive(),
-                product.getCreatedAt()
+                product.getCreatedAt(),
+                variantResponses
         );
     }
 }
