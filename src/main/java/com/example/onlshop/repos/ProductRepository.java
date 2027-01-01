@@ -3,16 +3,13 @@ package com.example.onlshop.repos;
 import com.example.onlshop.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.*;
 
 import java.util.Optional;
 
 import com.example.onlshop.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
@@ -25,6 +22,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = "category")
     Optional<Product> findBySlugAndIsActiveTrue(String slug);
 
+    @Modifying
+    @Query("update ProductVariant v set v.quantity = v.quantity - :qty where v.id = :id and v.quantity >= :qty")
+    int decreaseStock(@Param("id") Long id, @Param("qty") int qty);
+
+    @Modifying
+    @Query("update ProductVariant v set v.quantity = v.quantity + :qty where v.id = :id")
+
+    void increaseStock(@Param("id") Long id, @Param("qty") int qty);
     boolean existsBySlug(String slug);
 
     boolean existsBySlugAndIdNot(String slug, Long id);

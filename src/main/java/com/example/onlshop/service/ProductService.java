@@ -119,10 +119,6 @@ public class ProductService {
         product.setName(request.name().trim());
         product.setSlug(normalizedSlug);
         product.setDescription(request.description());
-        product.setPrice(request.price());
-        product.setQuantity(request.quantity());
-        product.setSize(request.size());
-        product.setColor(request.color());
         product.setImageUrl(request.imageUrl());
 
         Product saved = productRepository.save(product);

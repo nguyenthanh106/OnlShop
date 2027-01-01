@@ -6,6 +6,7 @@ import com.example.onlshop.exception.BadRequestException;
 import com.example.onlshop.exception.ResourceNotFoundException;
 import com.example.onlshop.repos.CartItemRepository;
 import com.example.onlshop.repos.OrderRepository;
+import com.example.onlshop.repos.ProductVariantRepository;
 import com.example.onlshop.repos.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,6 +31,7 @@ public class OrderService {
     private static final DateTimeFormatter CODE_TIME_FMT =
             DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
 
+    private final ProductVariantRepository variantRepository;
     private final OrderRepository orderRepository;
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
@@ -73,7 +75,9 @@ public class OrderService {
             }
 
             // Trừ tồn kho đúng biến thể (SKU) trong cùng @Transactional
-            variant.setQuantity(variant.getQuantity() - qty);
+            if (variantRepository.decreaseStock(variant.getId(), qty) == 0) {
+                throw new BadRequestException(product.getName() + " không còn đủ hàng");
+            }
 
             BigDecimal lineTotal = variant.getPrice().multiply(BigDecimal.valueOf(qty));
             OrderItem orderItem = OrderItem.builder()
@@ -179,7 +183,7 @@ public class OrderService {
         for (OrderItem item : order.getItems()) {
             ProductVariant variant = item.getVariant();
             if (variant != null) {
-                variant.setQuantity(variant.getQuantity() + item.getQuantity());
+                variantRepository.increaseStock(variant.getId(), item.getQuantity());
             }
         }
     }

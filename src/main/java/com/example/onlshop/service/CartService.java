@@ -24,7 +24,6 @@ public class CartService {
 
     private final ProductVariantRepository variantRepository;
     private final CartItemRepository cartItemRepository;
-    private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
     public CartResponse getCart(String userEmail) {
@@ -47,6 +46,11 @@ public class CartService {
                 .orElse(null);
 
         int targetQty = (existing == null ? 0 : existing.getQuantity()) + req.quantity();
+        if (existing != null && targetQty > variant.getQuantity()) {
+            throw new BadRequestException(
+                    "Giỏ hàng đã có " + existing.getQuantity() + " sản phẩm này, kho chỉ còn "
+                            + variant.getQuantity() + " nên không thể thêm " + req.quantity());
+        }
         ensureEnoughStock(product.getName(), variant, targetQty);
 
         if (existing == null) {

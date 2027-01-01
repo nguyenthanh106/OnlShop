@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+
 @Entity
 @Table(name = "orders")
 @Getter
@@ -16,6 +17,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class Order {
+
+    @Version
+    private Long version;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

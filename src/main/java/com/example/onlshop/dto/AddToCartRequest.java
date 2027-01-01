@@ -4,8 +4,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record AddToCartRequest(
-        @NotNull(message = "productId không được để trống")
-        Long productId,
 
         @NotNull(message = "variantId không được để trống")
         Long variantId,
